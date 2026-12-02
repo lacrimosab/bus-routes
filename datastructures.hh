@@ -137,8 +137,11 @@ public:
     // an unordered_map take constant time on average
     bool add_stop(StopID id, Name const& name, Coord xy);
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg
     // Short rationale for estimate:
+    // finding a stop by its ID in a hash table takes O(1)
+    // time on average; the returned iterator allows us to
+    // access the stop's name without extra lookup
     Name get_stop_name(StopID);
 
     // Estimate of performance:

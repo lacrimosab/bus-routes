@@ -80,10 +80,17 @@ bool Datastructures::add_stop(StopID id, const Name& name, Coord xy)
     return true;
 }
 
-Name Datastructures::get_stop_name(StopID /*id*/)
+Name Datastructures::get_stop_name(StopID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return NO_NAME;
+    }
+
+    // Stop object is accessed and its name is returned
+    return it -> second.name;
 }
 
 Coord Datastructures::get_stop_coord(StopID /*id*/)
