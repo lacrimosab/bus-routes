@@ -246,6 +246,22 @@ private:
     // Explain below your rationale for choosing the data structures you use in
     // this class.
 
+    // a hash table (undordered map) was chosen for storing stops because
+    // multiple of the functions access stops by their unique IDs (for example,
+    // get_stoop_coord, remove_stop, and change_stop_coord). it provides O(1)
+    // lookup, insertion, and removal on average.
+
+    // struct allows to group related properties into one object,
+    // which in our case is stop. it allows us to store and access stops
+    // via a single entry
+    struct Stop {
+        Name name;
+        Coord coord;
+        RegionID region = NO_REGION;
+    };
+
+    std::unordered_map<StopID, Stop> stops_;
+
 };
 
 #endif // DATASTRUCTURES_HH
