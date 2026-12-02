@@ -53,7 +53,18 @@ void Datastructures::clear_all()
 std::vector<StopID> Datastructures::all_stops()
 {
     // replace with your implementation
-    throw NotImplemented();
+
+    std::vector<StopID> ids;
+    // since we already know exactly how many IDs there are,
+    // we can allocate sufficient capacity immediately
+    ids.reserve(stops_.size());
+
+    for (const auto& i : stops_) {
+        ids.push_back(i.first);
+    }
+
+    return ids;
+    
 }
 
 bool Datastructures::add_stop(StopID /*id*/, const Name& /*name*/, Coord /*xy*/)

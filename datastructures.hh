@@ -124,8 +124,11 @@ public:
     // n elements of the hash table
     void clear_all();
 
-    // Estimate of performance:
-    // Short rationale for estimate:
+    // Estimate of performance: O(n)
+    // Short rationale for estimate: 
+    // capacity is reserved in advance and all n entries
+    // of the hash table are visited once and each 
+    // n stopID is copied into the result vector
     std::vector<StopID> all_stops();
 
     // Estimate of performance:
