@@ -67,11 +67,17 @@ std::vector<StopID> Datastructures::all_stops()
     
 }
 
-bool Datastructures::add_stop(StopID /*id*/, const Name& /*name*/, Coord /*xy*/)
+bool Datastructures::add_stop(StopID id, const Name& name, Coord xy)
 {
     // replace with your implementation
-    throw NotImplemented();
+    
+    if  (stops_.find(id) != stops_.end()) {
+        return false;
+    }
 
+    stops_[id] = Stop{name, xy};
+
+    return true;
 }
 
 Name Datastructures::get_stop_name(StopID /*id*/)

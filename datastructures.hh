@@ -131,8 +131,10 @@ public:
     // n stopID is copied into the result vector
     std::vector<StopID> all_stops();
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg, amortized
     // Short rationale for estimate:
+    // checking for an existing stopID and inserting into
+    // an unordered_map take constant time on average
     bool add_stop(StopID id, Name const& name, Coord xy);
 
     // Estimate of performance:
