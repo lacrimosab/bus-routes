@@ -41,7 +41,7 @@ Datastructures::~Datastructures()
 int Datastructures::stop_count()
 {
     // replace with your implementation
-    throw NotImplemented();
+    return static_cast<int>(stops_.size());
 }
 
 void Datastructures::clear_all()

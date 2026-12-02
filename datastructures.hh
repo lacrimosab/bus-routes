@@ -111,8 +111,10 @@ public:
     Datastructures();
     ~Datastructures();
 
-    // Estimate of performance:
+    // Estimate of performance: O(1)
     // Short rationale for estimate:
+    // because unordered_map keeps a stored amount of 
+    // key-value pairs it holds internally, not on demand
     int stop_count();
 
     // Estimate of performance:
