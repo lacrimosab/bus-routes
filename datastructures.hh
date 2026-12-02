@@ -117,8 +117,11 @@ public:
     // key-value pairs it holds internally, not on demand
     int stop_count();
 
-    // Estimate of performance:
+    // Estimate of performance: O(n)
     // Short rationale for estimate:
+    // even though clear() is a single function call, 
+    // the function still has to remove and destroy all
+    // n elements of the hash table
     void clear_all();
 
     // Estimate of performance:

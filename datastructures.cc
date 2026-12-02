@@ -47,7 +47,7 @@ int Datastructures::stop_count()
 void Datastructures::clear_all()
 {
     // replace with your implementation
-    throw NotImplemented();
+    stops_.clear();
 }
 
 std::vector<StopID> Datastructures::all_stops()
