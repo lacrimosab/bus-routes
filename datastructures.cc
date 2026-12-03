@@ -93,10 +93,17 @@ Name Datastructures::get_stop_name(StopID id)
     return it -> second.name;
 }
 
-Coord Datastructures::get_stop_coord(StopID /*id*/)
+Coord Datastructures::get_stop_coord(StopID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return NO_COORD;
+    }
+
+    // Stop object is accessed and its coord is returned
+    return it->second.coord;
 }
 
 std::vector<StopID> Datastructures::stops_alphabetically()

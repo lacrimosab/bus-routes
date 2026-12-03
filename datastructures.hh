@@ -144,8 +144,12 @@ public:
     // access the stop's name without extra lookup
     Name get_stop_name(StopID);
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg
     // Short rationale for estimate:
+    // same rationale as previous - finding a stop by its ID
+    // takes O(1) time on average, and the returned 
+    // iterator allows to access the stop's coord
+    // without extra lookup
     Coord get_stop_coord(StopID id);
 
     // We recommend you implement the operations below only after implementing the ones above
