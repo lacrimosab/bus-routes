@@ -135,6 +135,8 @@ public:
     // Short rationale for estimate:
     // checking for an existing stopID and inserting into
     // an unordered_map take constant time on average
+    // occasional rehashing costs in performance are amortized
+    // over multiple insertions
     bool add_stop(StopID id, Name const& name, Coord xy);
 
     // Estimate of performance: O(1) avg
