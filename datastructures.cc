@@ -48,6 +48,7 @@ void Datastructures::clear_all()
 {
     // replace with your implementation
     stops_.clear();
+    name_order_.clear();
 }
 
 std::vector<StopID> Datastructures::all_stops()
@@ -76,6 +77,7 @@ bool Datastructures::add_stop(StopID id, const Name& name, Coord xy)
     }
 
     stops_[id] = Stop{name, xy};
+    name_order_.insert({name, id});
 
     return true;
 }
@@ -109,7 +111,17 @@ Coord Datastructures::get_stop_coord(StopID id)
 std::vector<StopID> Datastructures::stops_alphabetically()
 {
     // replace with your implementation
-    throw NotImplemented();
+
+    // the function is very similar to all_stops(),
+    // but here I used a set instead of an unordered map
+    std::vector<StopID> ids;
+    ids.reserve(name_order_.size());
+
+    for (const auto& i : name_order_) {
+        ids.push_back(i.second);
+    }
+
+    return ids;
 }
 
 std::vector<StopID> Datastructures::stops_coord_order()
@@ -171,6 +183,8 @@ std::vector<RegionID> Datastructures::stop_regions(StopID /*id*/)
     // replace with your implementation
     throw NotImplemented();
 }
+
+// B level 
 
 std::vector<StopID> Datastructures::stops_closest_to(StopID /*id*/)
 {
@@ -239,6 +253,8 @@ std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_any(S
     throw NotImplemented();
 
 }
+
+// C level tasks
 
 std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_least_stops(StopID /*fromstop*/, StopID /*tostop*/)
 {

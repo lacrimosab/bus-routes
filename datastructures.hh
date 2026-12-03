@@ -16,6 +16,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <map>
+#include <set>
 #include <cstddef>
 
 // Types for IDs
@@ -131,12 +132,15 @@ public:
     // n stopID is copied into the result vector
     std::vector<StopID> all_stops();
 
-    // Estimate of performance: O(1) avg, amortized
+    // Estimate of performance: O(log n) avg, amortized
     // Short rationale for estimate:
     // checking for an existing stopID and inserting into
     // an unordered_map take constant time on average
     // occasional rehashing costs in performance are amortized
     // over multiple insertions
+    // now, inserting into the ordered sets takes O(log n) time,
+    // and it dominates the time complexity overall:
+    // O(1) + O(log n) = O(log n)
     bool add_stop(StopID id, Name const& name, Coord xy);
 
     // Estimate of performance: O(1) avg
@@ -156,8 +160,10 @@ public:
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
+    // Estimate of performance: O(n)
     // Short rationale for estimate:
+    // set has an alphabetic order by default, and each stop ID
+    // is copied once into 'ids'
     std::vector<StopID> stops_alphabetically();
 
     // Estimate of performance:
@@ -172,7 +178,7 @@ public:
     // Short rationale for estimate:
     bool change_stop_name(StopID id, Name const& newname);
 
-    // Estimate of performance:
+    // Estimate of performance: 
     // Short rationale for estimate:
     bool change_stop_coord(StopID id, Coord newcoord);
 
@@ -280,6 +286,13 @@ private:
     };
 
     std::unordered_map<StopID, Stop> stops_;
+
+    // a set keeps the stops ordered alphabetically, so there is
+    // no need to sort them every time stops_alphabetically() is
+    // called.
+    // I did not use std::set<Name> name_order_ because there can 
+    // be stops with the same name as long as their IDs are different
+    std::set<std::pair<Name, StopID>> name_order_;
 
 };
 
