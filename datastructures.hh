@@ -167,12 +167,16 @@ public:
     // is copied once into 'ids'
     std::vector<StopID> stops_alphabetically();
 
-    // Estimate of performance:
+    // Estimate of performance: O(n)
     // Short rationale for estimate:
+    // set is already ordered coordinate-wise, and each stop ID
+    // is copied once into 'ids'
     std::vector<StopID> stops_coord_order();
 
-    // Estimate of performance:
+    // Estimate of performance: O(log n + x) where x is the num of stops with the matching name
     // Short rationale for estimate:
+    // thanks to lower_bound, while starts from the first matching name
+    // in O(log n) time; then, only x matching stops are traversed
     std::vector<StopID> find_stops(Name const& name);
 
     // Estimate of performance:

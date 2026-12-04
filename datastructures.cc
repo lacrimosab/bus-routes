@@ -148,10 +148,23 @@ std::vector<StopID> Datastructures::stops_coord_order()
     return ids;
 }
 
-std::vector<StopID> Datastructures::find_stops(Name const& /*name*/)
+std::vector<StopID> Datastructures::find_stops(Name const& name)
 {
     // replace with your implementation
-    throw NotImplemented();
+    std::vector<StopID> ids;
+
+    // I used lower bound to avoid scanning through all elements, as
+    // the set is ordered, so it is possible to find the starting position
+    // in log time (instead of n) and iterate only through items that have 
+    // the matching name
+    auto it = name_order_.lower_bound({name, std::numeric_limits<StopID>::lowest()});
+    
+    while (it != name_order_.end() && it->first == name) {
+        ids.push_back(it->second);
+        ++it;
+    }
+
+    return ids;
 }
 
 bool Datastructures::change_stop_name(StopID /*id*/, const Name& /*newname*/)
