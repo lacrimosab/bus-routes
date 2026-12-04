@@ -179,8 +179,10 @@ public:
     // in O(log n) time; then, only x matching stops are traversed
     std::vector<StopID> find_stops(Name const& name);
 
-    // Estimate of performance:
+    // Estimate of performance: O(log n) avg
     // Short rationale for estimate:
+    // the old name is removed and new entry is inserted into
+    // the ordered set and both take O(log n)
     bool change_stop_name(StopID id, Name const& newname);
 
     // Estimate of performance: 

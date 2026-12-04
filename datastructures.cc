@@ -167,10 +167,26 @@ std::vector<StopID> Datastructures::find_stops(Name const& name)
     return ids;
 }
 
-bool Datastructures::change_stop_name(StopID /*id*/, const Name& /*newname*/)
+bool Datastructures::change_stop_name(StopID id, const Name& newname)
 {
     // replace with your implementation
-    throw NotImplemented();
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return false;
+    }
+
+    if (it->second.name == newname) {
+        return true;
+    }
+
+    // that is to ensure proper alphabetical order with the new name
+    name_order_.erase({it->second.name, id});
+
+    it->second.name = newname;
+    name_order_.insert({newname, id});
+
+    return true;
 }
 
 bool Datastructures::change_stop_coord(StopID /*id*/, Coord /*newcoord*/)
