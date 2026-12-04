@@ -17,6 +17,7 @@
 #include <unordered_set>
 #include <map>
 #include <set>
+#include <tuple>
 #include <cstddef>
 
 // Types for IDs
@@ -294,6 +295,18 @@ private:
     // be stops with the same name as long as their IDs are different
     std::set<std::pair<Name, StopID>> name_order_;
 
+    // a set keeps the stops ordered by their squared distance from
+    // (0, 0), and the tiebreaker is y-coordinate if the 
+    // distances are equal.
+    // stop ID to prevent stops with the same distance and y-coord
+    // to not be treated as duplicates.
+    // long long is used instead of ints to avoid int overflow.
+    std::set<std::tuple<long long, int, StopID>> coord_order_;
+
+    // this function constructs a tuple needed as argument for 
+    // coord_order_. it saves some space in the code when
+    // calculating the squared distances
+    std::tuple<long long, int, StopID> coord_arg(StopID id, Coord xy);
 };
 
 #endif // DATASTRUCTURES_HH

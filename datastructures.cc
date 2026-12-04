@@ -49,6 +49,7 @@ void Datastructures::clear_all()
     // replace with your implementation
     stops_.clear();
     name_order_.clear();
+    coord_order_.clear();
 }
 
 std::vector<StopID> Datastructures::all_stops()
@@ -78,6 +79,7 @@ bool Datastructures::add_stop(StopID id, const Name& name, Coord xy)
 
     stops_[id] = Stop{name, xy};
     name_order_.insert({name, id});
+    coord_order_.insert(coord_arg(id, xy));
 
     return true;
 }
@@ -124,10 +126,26 @@ std::vector<StopID> Datastructures::stops_alphabetically()
     return ids;
 }
 
+std::tuple<long long, int, StopID>Datastructures::coord_arg(StopID id, Coord xy) {
+    long long x = xy.x;
+    long long y = xy.y;
+
+    long long d_squared = x*x + y*y;
+
+    return {d_squared, xy.y, id};
+}
+
 std::vector<StopID> Datastructures::stops_coord_order()
 {
     // replace with your implementation
-    throw NotImplemented();
+    std::vector<StopID> ids;
+    ids.reserve(coord_order_.size());
+
+    for (const auto& i : coord_order_) {
+        ids.push_back(std::get<2>(i));
+    }
+
+    return ids;
 }
 
 std::vector<StopID> Datastructures::find_stops(Name const& /*name*/)
