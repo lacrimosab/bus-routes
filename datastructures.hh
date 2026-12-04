@@ -185,8 +185,10 @@ public:
     // the ordered set and both take O(log n)
     bool change_stop_name(StopID id, Name const& newname);
 
-    // Estimate of performance: 
+    // Estimate of performance: O(log n) avg
     // Short rationale for estimate:
+    // the old coord arg is removed and new arg is inserted into
+    // the ordered set and both take O(log n)
     bool change_stop_coord(StopID id, Coord newcoord);
 
     // We recommend you implement the operations below only after implementing the ones above

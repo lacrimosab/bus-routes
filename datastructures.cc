@@ -189,10 +189,27 @@ bool Datastructures::change_stop_name(StopID id, const Name& newname)
     return true;
 }
 
-bool Datastructures::change_stop_coord(StopID /*id*/, Coord /*newcoord*/)
+bool Datastructures::change_stop_coord(StopID id, Coord newcoord)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // the function in principle is very similar to change_stop_name()
+
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return false;
+    }
+
+    if (it->second.coord == newcoord) {
+        return true;
+    }
+
+    coord_order_.erase(coord_arg(id, it->second.coord));
+
+    it->second.coord = newcoord;
+    coord_order_.insert(coord_arg(id, newcoord));
+
+    return true;
 }
 
 bool Datastructures::add_region(RegionID /*id*/, const Name& /*name*/)
