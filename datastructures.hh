@@ -200,8 +200,10 @@ public:
     // rehashing amortized throughout multiple insertions
     bool add_region(RegionID id, Name const& name);
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg
     // Short rationale for estimate:
+    // this is a single hash table lookup that retrieves the region
+    // by RegionID, so constant time complexity
     Name get_region_name(RegionID id);
 
     // Estimate of performance:

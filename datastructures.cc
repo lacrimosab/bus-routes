@@ -227,10 +227,17 @@ bool Datastructures::add_region(RegionID id, const Name& name)
     return true;
 }
 
-Name Datastructures::get_region_name(RegionID /*id*/)
+Name Datastructures::get_region_name(RegionID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // similar function to get_stop_name()
+    auto it = regions_.find(id);
+
+    if (it == regions_.end()) {
+        return NO_NAME;
+    }
+
+    return it->second.name;
 }
 
 std::vector<RegionID> Datastructures::all_regions()
