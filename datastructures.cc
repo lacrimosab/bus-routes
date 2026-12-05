@@ -254,10 +254,37 @@ std::vector<RegionID> Datastructures::all_regions()
     return ids;
 }
 
-bool Datastructures::add_stop_to_region(StopID /*id*/, RegionID /*parentid*/)
+bool Datastructures::add_stop_to_region(StopID id, RegionID parentid)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // 
+
+    auto it = stops_.find(id);
+
+    // if stop is not found
+    if (it == stops_.end()) {
+        return false;
+    }
+
+    // if this stop already belongs to a region
+    if (it->second.region != NO_REGION) {
+        return false;
+    }
+
+    auto region_it = regions_.find(parentid);
+
+    // if region is not found
+    if (region_it == regions_.end()) {
+        return false;
+    }
+
+    // id is inserted into the region's collection of stops
+    region_it->second.stops.insert(id);
+
+    // setting stop's region to parentid, making both sides consistent
+    it->second.region = parentid;
+
+    return true;
 }
 
 bool Datastructures::add_subregion_to_region(RegionID /*id*/, RegionID /*parentid*/)

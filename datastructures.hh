@@ -211,8 +211,11 @@ public:
     // there are r RegionIDs and each if copied once into 'ids'
     std::vector<RegionID> all_regions();
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg, amortized
     // Short rationale for estimate:
+    // stop lookup and region lookup both take O(1) avg;
+    // inserting StopID into an unordered_set takes O(1) avg;
+    // updating the parent region ID takes O(1)
     bool add_stop_to_region(StopID id, RegionID parentid);
 
     // Estimate of performance:
