@@ -318,10 +318,30 @@ bool Datastructures::add_subregion_to_region(RegionID id, RegionID parentid)
     return true;
 }
 
-std::vector<RegionID> Datastructures::stop_regions(StopID /*id*/)
+std::vector<RegionID> Datastructures::stop_regions(StopID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // so if a stop belongs to multiple nested regions, then IDs are returned
+    // from the lowest to the highest. if it doesn't belong to a region, empty
+    // vector is returned; if stop not found, {NO_REGION} is returned 
+    // i.e. the traversal direction is upwards
+
+    std::vector<RegionID> regions;
+
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return {NO_REGION};
+    }
+
+    RegionID current_region = it->second.region;
+    while (current_region != NO_REGION) {
+        regions.push_back(current_region);
+        auto region_it = regions_.find(current_region);
+        current_region = region_it->second.parent;
+    }
+    
+    return regions;
 }
 
 // B level 

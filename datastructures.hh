@@ -225,8 +225,14 @@ public:
     // updating the parent ID takes O(1)
     bool add_subregion_to_region(RegionID id, RegionID parentid);
 
-    // Estimate of performance:
+    // Estimate of performance: O(p + 1) where p is the num of regions 
+    // the stop belongs to
     // Short rationale for estimate:
+    // there is one lookup to find the stop and p number of lookups
+    // to visit all the regions that the current stop belongs to
+    // for example, if a stop 1 belongs to region C, which belongs to
+    // region B, which belongs to region A, then there are O(3+1) 
+    // operations
     std::vector<RegionID> stop_regions(StopID id);
 
     // B level tasks
