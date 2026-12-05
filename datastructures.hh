@@ -18,6 +18,7 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <vector>
 #include <cstddef>
 
 // Types for IDs
@@ -217,6 +218,8 @@ public:
     // Short rationale for estimate:
     std::vector<RegionID> stop_regions(StopID id);
 
+    // B level tasks
+
     // Estimate of performance:
     // Short rationale for estimate:
     std::vector<StopID> stops_closest_to(StopID id);
@@ -315,6 +318,30 @@ private:
     // coord_order_. it saves some space in the code when
     // calculating the squared distances
     std::tuple<long long, int, StopID> coord_arg(StopID id, Coord xy);
+
+    // unordered set for stops because it prevents duplicate stopIDs
+    // and provides avg O(1) insertion, removal, and membership checks
+    // also, the iteration order is not important for the functions
+    // trade-off compared with vector is more memory overhead
+
+    // vector for subregions because it allows for efficient appending
+    // and simple iteration over the children while having low memory
+    // overhead and good performance for iterations. 
+    // the order of the children is not important and there is no need
+    // for fast individual lookups or removals
+    // though, checking a child existence requires a linear search
+    struct Region {
+        Name name;
+        RegionID parent = NO_REGION;
+        std::unordered_set<StopID> stops;
+        std::vector<RegionID> subregions;
+    };
+
+    // unordered map because it provides on avg O(1) lookup, insertion, 
+    // and deletion by regionID. each region stores its parent ID and
+    // immediate child regions' IDs for both upward and downward traversal
+    // due to hash collisions, the worst case can be linear for lookups
+    std::unordered_map<RegionID, Region> regions_;
 };
 
 #endif // DATASTRUCTURES_HH
