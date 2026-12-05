@@ -206,8 +206,9 @@ public:
     // by RegionID, so constant time complexity
     Name get_region_name(RegionID id);
 
-    // Estimate of performance:
+    // Estimate of performance: O(r) where r is the num of regions 
     // Short rationale for estimate:
+    // there are r RegionIDs and each if copied once into 'ids'
     std::vector<RegionID> all_regions();
 
     // Estimate of performance:

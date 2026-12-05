@@ -243,7 +243,15 @@ Name Datastructures::get_region_name(RegionID id)
 std::vector<RegionID> Datastructures::all_regions()
 {
     // replace with your implementation
-    throw NotImplemented();
+    // the implementation is similar to all_stops() function
+    std::vector<RegionID> ids;
+    ids.reserve(regions_.size());
+
+    for (const auto& i : regions_) {
+        ids.push_back(i.first);
+    }
+
+    return ids;
 }
 
 bool Datastructures::add_stop_to_region(StopID /*id*/, RegionID /*parentid*/)
