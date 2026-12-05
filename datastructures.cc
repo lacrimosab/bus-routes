@@ -287,10 +287,35 @@ bool Datastructures::add_stop_to_region(StopID id, RegionID parentid)
     return true;
 }
 
-bool Datastructures::add_subregion_to_region(RegionID /*id*/, RegionID /*parentid*/)
+bool Datastructures::add_subregion_to_region(RegionID id, RegionID parentid)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // the function in principle is very similar to the
+    // previous one
+    auto child_it = regions_.find(id);
+
+    // subregion is not found
+    if (child_it == regions_.end()) {
+        return false;
+    }
+
+    // subregion already has its parent region
+    if (child_it->second.parent != NO_REGION) {
+        return false;
+    }
+
+    auto parent_it = regions_.find(parentid);
+
+    // region is not found
+    if (parent_it == regions_.end()) {
+        return false;
+    }
+
+    // the subregion is added into region's collection of subregions
+    parent_it ->second.subregions.push_back(id);
+    // the subregion has its parent region assigned
+    child_it->second.parent = parentid;
+    return true;
 }
 
 std::vector<RegionID> Datastructures::stop_regions(StopID /*id*/)

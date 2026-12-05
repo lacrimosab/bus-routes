@@ -218,8 +218,11 @@ public:
     // updating the parent region ID takes O(1)
     bool add_stop_to_region(StopID id, RegionID parentid);
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg, amortized
     // Short rationale for estimate:
+    // both region lookups take O(1) avg, and appending
+    // a child ID to a vector is O(1) amortized operation.
+    // updating the parent ID takes O(1)
     bool add_subregion_to_region(RegionID id, RegionID parentid);
 
     // Estimate of performance:
