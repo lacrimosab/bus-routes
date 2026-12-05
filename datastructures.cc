@@ -50,6 +50,7 @@ void Datastructures::clear_all()
     stops_.clear();
     name_order_.clear();
     coord_order_.clear();
+    regions_.clear();
 }
 
 std::vector<StopID> Datastructures::all_stops()
@@ -212,10 +213,18 @@ bool Datastructures::change_stop_coord(StopID id, Coord newcoord)
     return true;
 }
 
-bool Datastructures::add_region(RegionID /*id*/, const Name& /*name*/)
+bool Datastructures::add_region(RegionID id, const Name& name)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // similar function to add_stop: if ID already exists, false returned;
+    // if not, then region is initialized
+    if (regions_.find(id) != regions_.end()) {
+        return false;
+    }
+
+    regions_[id] = Region{name, NO_REGION, {}, {}};
+
+    return true;
 }
 
 Name Datastructures::get_region_name(RegionID /*id*/)

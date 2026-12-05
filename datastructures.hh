@@ -194,8 +194,10 @@ public:
 
     // We recommend you implement the operations below only after implementing the ones above
 
-    // Estimate of performance:
+    // Estimate of performance: O(1) avg, amortized
     // Short rationale for estimate:
+    // hash table lookup and insertion take O(1) avg with occasional
+    // rehashing amortized throughout multiple insertions
     bool add_region(RegionID id, Name const& name);
 
     // Estimate of performance:
