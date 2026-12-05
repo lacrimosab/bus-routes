@@ -346,10 +346,69 @@ std::vector<RegionID> Datastructures::stop_regions(StopID id)
 
 // B level 
 
-std::vector<StopID> Datastructures::stops_closest_to(StopID /*id*/)
+std::vector<StopID> Datastructures::stops_closest_to(StopID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // my approach here is to have a sorted vector with at most
+    // 5 stops at a time and reject the distance if it's larger
+    // than each distance currently in the vector
+    // if no stop, return {NO_STOP}
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return {NO_STOP};
+    }
+
+    // selected stop's coords are the relative origin
+    Coord relative_origin = it->second.coord;
+
+    // this is similar to my coord_arg() function
+    std::vector<std::tuple<long long, int, StopID>> closest_stops;
+    closest_stops.reserve(6);
+
+    // iterating through all stops in the hash table
+    for (const auto& i : stops_) {
+        // skip the reference stop
+        if (i.first == id) {
+            continue;
+        }
+        Coord xy = i.second.coord;
+
+        long long distance_x = static_cast <long long>(xy.x) - relative_origin.x;
+        long long distance_y = static_cast<long long>(xy.y) - relative_origin.y;
+
+        // taking the square root in the distance is unnecessary, since it does
+        // not change the relative ordering of distances
+        long long distance_squared = distance_x*distance_x + distance_y*distance_y;
+
+        std::tuple<long long, int, StopID> candidate_stop = {distance_squared, xy.y, i.first};
+
+        // if there are already 5 stops and the candidate is further than the last,
+        // then skip it
+        if (closest_stops.size() == 5 && candidate_stop >= closest_stops.back()) {
+            closest_stops.pop_back();
+        }
+
+        // insert the candidate into the vector
+        closest_stops.push_back(candidate_stop);
+
+        // to restore order, sort is needed
+        std::sort(closest_stops.begin(), closest_stops.end());
+
+        // the last one (the furthest) removed if the num of stops is 6
+        if (closest_stops.size() > 5) {
+            closest_stops.pop_back();
+        }
+    }
+
+    std::vector<StopID> result;
+    
+    for (const auto& i : closest_stops) {
+        result.push_back(std::get<2>(i));
+    }
+
+    return result;
+
 }
 
 bool Datastructures::remove_stop(StopID /*id*/)

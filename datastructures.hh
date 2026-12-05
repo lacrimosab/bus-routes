@@ -215,7 +215,7 @@ public:
     // Short rationale for estimate:
     // stop lookup and region lookup both take O(1) avg;
     // inserting StopID into an unordered_set takes O(1) avg;
-    // updating the parent region ID takes O(1)
+    // updating the stop's region ID takes O(1)
     bool add_stop_to_region(StopID id, RegionID parentid);
 
     // Estimate of performance: O(1) avg, amortized
@@ -237,8 +237,13 @@ public:
 
     // B level tasks
 
-    // Estimate of performance:
+    // Estimate of performance: O(n)
     // Short rationale for estimate:
+    // each stop is visited once and its squared distance from
+    // the relative origin is calculated in O(1) time.
+    // since there are at most 6 elements in the vectors sorted
+    // at a time, sorting also takes O(1) time relative to n
+    // thus, each iteration takes constant time
     std::vector<StopID> stops_closest_to(StopID id);
 
     // Estimate of performance:
