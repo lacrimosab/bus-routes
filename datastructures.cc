@@ -51,6 +51,7 @@ void Datastructures::clear_all()
     name_order_.clear();
     coord_order_.clear();
     regions_.clear();
+    routes_.clear();
 }
 
 std::vector<StopID> Datastructures::all_stops()
@@ -433,6 +434,11 @@ bool Datastructures::remove_stop(StopID id)
         region_it->second.stops.erase(id);
     }
 
+    for (auto & i : routes_) {
+        auto& route = i.second;
+        std::erase(route, id);
+    }
+
     stops_.erase(it);
 
     return true;
@@ -561,7 +567,7 @@ bool Datastructures::add_route(RouteID id, std::vector<StopID> stops)
 std::vector<RouteID> Datastructures::all_routes()
 {
     // replace with your implementation
-    throw NotImplemented();
+    
 }
 
 bool Datastructures::remove_route(RouteID /*id*/)
