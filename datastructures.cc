@@ -501,10 +501,35 @@ std::pair<Coord,Coord> Datastructures::region_bounding_box(RegionID id)
 
 }
 
-RegionID Datastructures::stops_common_region(StopID /*id1*/, StopID /*id2*/)
+RegionID Datastructures::stops_common_region(StopID id1, StopID id2)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // lowest common ancestor problem
+    // using the function stop_region() I've implemented, I
+    // can check the common ancestor of the two regions by
+    // comparing their stop_regions() result from the back
+
+    std::vector<RegionID> first_region = stop_regions(id1);
+    std::vector<RegionID> second_region = stop_regions(id2);
+
+    // init, and if nonexistent stop, then NO_REGION is returned
+    RegionID common_region = NO_REGION;
+
+    while (!first_region.empty() && !second_region.empty()) {
+        if (first_region.back() != second_region.back()) {
+            break;
+        }
+
+        common_region = first_region.back();
+
+        // remove that current common region from the vector
+        // to check if there is a more 'local' ancestor
+        first_region.pop_back();
+        second_region.pop_back();
+    }
+
+    return common_region;
+    
 }
 
 

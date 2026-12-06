@@ -266,8 +266,13 @@ public:
     // O(1) per stop. Thus, r regions and s stops take O(s+ r) time
     std::pair<Coord, Coord> region_bounding_box(RegionID id);
 
-    // Estimate of performance:
+    // Estimate of performance: O(h1 + h2 + 1) avg where 
+    // h1 and h2 are the lengths of region hierarchies
     // Short rationale for estimate:
+    // the ancestor hierarchies of the two stops are retrieved and
+    // compared from up to down (the highest region and downwards)
+    // each of the ancestors is examined at most a constant number of times.
+    // '+ 1' accounts for a case when stops don't have a common region
     RegionID stops_common_region(StopID id1, StopID id2);
 
     // Estimate of performance:
