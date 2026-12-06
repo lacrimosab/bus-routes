@@ -286,8 +286,10 @@ public:
     // overal time complexity is O(s)
     bool add_route(RouteID id, std::vector<StopID> stops);
 
-    // Estimate of performance:
+    // Estimate of performance: O(z)
+    // where z is the number of route IDs
     // Short rationale for estimate:
+    // each of the z route IDs is copied once into the result vector
     std::vector<RouteID> all_routes();
 
     // Estimate of performance:

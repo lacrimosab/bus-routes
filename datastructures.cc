@@ -567,7 +567,15 @@ bool Datastructures::add_route(RouteID id, std::vector<StopID> stops)
 std::vector<RouteID> Datastructures::all_routes()
 {
     // replace with your implementation
-    
+    std::vector<RouteID> ids;
+    ids.reserve(routes_.size());
+
+    // going thorugh all the routes
+    for (const auto& i: routes_) {
+        ids.push_back(i.first);
+    }
+
+    return ids;
 }
 
 bool Datastructures::remove_route(RouteID /*id*/)
