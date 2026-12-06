@@ -275,8 +275,15 @@ public:
     // '+ 1' accounts for a case when stops don't have a common region
     RegionID stops_common_region(StopID id1, StopID id2);
 
-    // Estimate of performance:
+    // Estimate of performance: O(s) avg, amortized
+    // where s is the number of stops in the given route
     // Short rationale for estimate:
+    // checking whether the route already exists takes O(1) avg and
+    // each of the s stops is validated using an O(1) avg hash table
+    // lookup. inserting a new route into the hash table takes O(1)
+    // amortized time avg.
+    // copying the vector of stop iDs takes O(s) time, which is why
+    // overal time complexity is O(s)
     bool add_route(RouteID id, std::vector<StopID> stops);
 
     // Estimate of performance:
@@ -381,6 +388,11 @@ private:
     // immediate child regions' IDs for both upward and downward traversal
     // due to hash collisions, the worst case can be linear for lookups
     std::unordered_map<RegionID, Region> regions_;
+
+    // unordered map because hash map allows O(1) avg access to routes by ID;
+    // vector was chosen over other data structures because it preserves the 
+    // travel order of stops and allows efficient sequential traversal
+    std::unordered_map<RouteID, std::vector<StopID>> routes_;
 };
 
 #endif // DATASTRUCTURES_HH

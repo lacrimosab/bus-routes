@@ -533,10 +533,29 @@ RegionID Datastructures::stops_common_region(StopID id1, StopID id2)
 }
 
 
-bool Datastructures::add_route(RouteID /*id*/, std::vector<StopID> /*stops*/)
+bool Datastructures::add_route(RouteID id, std::vector<StopID> stops)
 {
     // replace with your implementation
-    throw NotImplemented();
+    if (routes_.find(id) != routes_.end()) {
+        return false;
+    }
+
+    // the operation must fail if only one stop is supplied
+    // or if there is an empty route
+    if (stops.size() < 2) {
+        return false;
+    }
+
+    // if any of the stops does not exist, operation fails
+    for (StopID stop : stops) {
+        if(stops_.find(stop) == stops_.end()) {
+            return false;
+        }
+    }
+    
+    routes_[id] = stops;
+
+    return true;
 }
 
 std::vector<RouteID> Datastructures::all_routes()
