@@ -246,8 +246,12 @@ public:
     // thus, each iteration takes constant time
     std::vector<StopID> stops_closest_to(StopID id);
 
-    // Estimate of performance:
+    // Estimate of performance: O(log n) avg
     // Short rationale for estimate:
+    // finding the stop and removing its belonging to 
+    // a region take O(1) avg. removing entries from
+    // the ordered sets takes O(log n)
+    // O(1) + O(log n) + O(log n) + O(1) = O(log n)
     bool remove_stop(StopID id);
 
     // Estimate of performance:

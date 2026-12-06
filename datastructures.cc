@@ -411,10 +411,31 @@ std::vector<StopID> Datastructures::stops_closest_to(StopID id)
 
 }
 
-bool Datastructures::remove_stop(StopID /*id*/)
+bool Datastructures::remove_stop(StopID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    auto it = stops_.find(id);
+
+    if (it == stops_.end()) {
+        return false;
+    }
+
+    const Stop& stop = it->second;
+
+    // removing from ordered entries so the id of
+    // a nonexistent stop does not appear when sorting
+    name_order_.erase({stop.name, id});
+    coord_order_.erase(coord_arg(id, stop.coord));
+
+    // removing stop's belonging to a region
+    if (stop.region != NO_REGION) {
+        auto region_it = regions_.find(stop.region);
+        region_it->second.stops.erase(id);
+    }
+
+    stops_.erase(it);
+
+    return true;
 }
 
 std::pair<Coord,Coord> Datastructures::region_bounding_box(RegionID /*id*/)
