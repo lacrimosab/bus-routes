@@ -438,10 +438,67 @@ bool Datastructures::remove_stop(StopID id)
     return true;
 }
 
-std::pair<Coord,Coord> Datastructures::region_bounding_box(RegionID /*id*/)
+std::pair<Coord,Coord> Datastructures::region_bounding_box(RegionID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // as DFS visits each stop, smallest x and y coordinates as well as
+    // largest x and y coordinates are updated, with the first stop
+    // initializing these values, and every additional stop expanding this
+    // box 
+    if (regions_.find(id) == regions_.end()) {
+        return {NO_COORD, NO_COORD};
+    } 
+
+    // stack is initialized
+    std::vector<RegionID> stack;
+    stack.push_back(id);
+
+    // bounding box is initialized
+    Coord lower_left = NO_COORD;
+    Coord upper_right = NO_COORD;
+
+    bool found_stop = false;
+
+    // DFS traversal, as long as there are regions to process,
+    // it continues
+    while (!stack.empty()) {
+        // since DFS uses stack, it works with LIFO principle
+        RegionID current_region = stack.back();
+        stack.pop_back();
+
+        auto region_it = regions_.find(current_region);
+
+        // using reference and const avoids copying and modifying
+        const Region& region = region_it->second;
+
+        // examining the region's stops
+        for (StopID i : region.stops) {
+            auto it = stops_.find(i);
+
+            const Coord& xy = it->second.coord;
+
+            // handling of the first stop
+            if (!found_stop) {
+                lower_left = xy;
+                upper_right = xy;
+                found_stop = true;
+            }
+            // expanding the bounding box gradually
+            else {
+                lower_left.x = std::min(lower_left.x, xy.x);
+                lower_left.y = std::min(lower_left.y, xy.y);
+                upper_right.x = std::max(upper_right.x, xy.x);
+                upper_right.y = std::max(upper_right.y, xy.y);
+            }
+        }
+        // by discovering child regions, we can examine stops
+        // that belong indirectly
+        for (const RegionID& child : region.subregions) {
+            stack.push_back(child);
+        }
+    }
+    return {lower_left, upper_right};
+
 }
 
 RegionID Datastructures::stops_common_region(StopID /*id1*/, StopID /*id2*/)

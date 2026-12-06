@@ -208,7 +208,7 @@ public:
 
     // Estimate of performance: O(r) where r is the num of regions 
     // Short rationale for estimate:
-    // there are r RegionIDs and each if copied once into 'ids'
+    // there are r RegionIDs and each is copied once into 'ids'
     std::vector<RegionID> all_regions();
 
     // Estimate of performance: O(1) avg, amortized
@@ -254,8 +254,16 @@ public:
     // O(1) + O(log n) + O(log n) + O(1) = O(log n)
     bool remove_stop(StopID id);
 
-    // Estimate of performance:
+    // Estimate of performance: O(s + r) avg where s is the number of stops
+    // that either directly or indirectly belongs to the selected region
+    // and r is the number of regions in the subtree including the 
+    // selected region itself
     // Short rationale for estimate:
+    // Depth-First search visits each region in the subtree once and 
+    // examines stops that belong to it once. Hash table lookups are 
+    // again O(1) avg and adding regions to the stack is an O(1) 
+    // amortized time per region. updating the bounding box takes
+    // O(1) per stop. Thus, r regions and s stops take O(s+ r) time
     std::pair<Coord, Coord> region_bounding_box(RegionID id);
 
     // Estimate of performance:
