@@ -333,8 +333,18 @@ public:
     // and connections, so both cleared in at most O(z+c) time
     void clear_routes();
 
-    // Estimate of performance:
+    // Estimate of performance: O(n + e) avg, amortized
+    // where n is the total number of stops and e is the total number
+    // of directed connections between the stops
     // Short rationale for estimate:
+    // I used BFS, and it discovers each stop at most once and examines
+    // each outgoing connection at most once. checking whether a stop
+    // has already been discovered is O(1) avg, and inserting into 
+    // 'previous' takes O(1) avg amortized time. then, adding and removing
+    // stops frm the queue is constant time operation. reconstructing the 
+    // journey with build_journey() takes O(s) avg amortized time, where 
+    // s refers to the number of stops in the resulting journey. s cannot
+    // exceed n, so overall O(n + e)
     std::vector<std::tuple<StopID, RouteID, Distance>> journey_any(StopID fromstop, StopID tostop);
 
 //    // Non-compulsory operations
@@ -444,6 +454,26 @@ private:
     // that belong to other routes. it will be used when removing a route
     // or before modifying its stop sequence
     void remove_route_connections(const RouteID& id, std::vector<StopID>& stops);
+
+    // helper function to calculate distance from one point to another
+    Distance distance_between_stops(StopID from, StopID to);
+
+    // this helper function is for reconstructing a journey after a graph search
+    // during the search, the hash table 'previous' keeps track of each
+    // discovered stop, the stop frm which it was reeached, and the route
+    // used to reach it. it also allows the search algorithm to efficiently
+    // check whether a stop has already been discovered.
+    // the predecessor info points toward the starting stop, so the journey
+    // is reconstructed backwards from the destination and then finally reversed
+    // the complexity of this function is just O(s) where s is the number of stops
+    // in the resulting journey. that's because following predecessor is O(s) avg,
+    // reversing path vector is O(s), constructing journey tuples is O(s), and 
+    // calculating distances is O(s).
+    std::vector<std::tuple<StopID, RouteID, Distance>> build_journey(
+        StopID from,
+        StopID to,
+        const std::unordered_map<StopID, std::pair<StopID, RouteID>>& previous
+    );
 };
 
 #endif // DATASTRUCTURES_HH

@@ -9,6 +9,7 @@
 #include <random>
 
 #include <cmath>
+#include <queue>
 
 std::minstd_rand rand_engine; // Reasonably quick pseudo-random generator
 
@@ -706,11 +707,145 @@ void Datastructures::clear_routes()
     
 }
 
-std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_any(StopID /*fromstop*/, StopID /*tostop*/)
+Distance Datastructures::distance_between_stops(StopID from, StopID to) {
+    const Coord& a = stops_.find(from)->second.coord;
+    const Coord& b = stops_.find(to)->second.coord;
+
+    long double diff_x = static_cast<long double>(b.x) - a.x;
+    long double diff_y = static_cast<long double>(b.y) - a.y;
+
+    // Pythagorean theorem; the result is rounded down
+    return static_cast<Distance>(std::sqrt(diff_x*diff_x + diff_y*diff_y));
+}
+
+std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::build_journey(
+    StopID from,
+    StopID to,
+    const std::unordered_map<StopID, std::pair<StopID, RouteID>>& previous) { 
+    
+    std::vector<StopID> path;
+
+    // journey reconstruction starts from the destination
+    StopID current = to;
+
+    // the predecessors are followed backwards until the 
+    // starting stop is reached
+    while (current != from) {
+        path.push_back(current);
+
+        // retrieving the stop frm which the current stop was reached
+        auto it = previous.find(current);
+        current = it->second.first;
+    }
+
+    // starting stop is included in the path
+    path.push_back(from);
+
+    // reversing the path 
+    std::reverse(path.begin(), path.end());
+
+    // preparing the vector of tuples
+    std::vector<std::tuple<StopID, RouteID, Distance>> result;
+    result.reserve(path.size());
+
+    // init. cumulative distance from the starting stop
+    Distance total_distance = 0;
+
+    for (std::size_t i = 0; i < path.size(); ++i) {
+        // at final stop, no departing route
+        RouteID route = NO_ROUTE;
+
+        // retrieve the route used to reach the next stop.
+        if (i+1 < path.size()) {
+            auto it = previous.find(path[i+1]);
+            route = it->second.second;
+        }
+
+        // store the current stop, its outgoing route, and
+        // the cumulative distance traveled
+        result.push_back({path[i], route, total_distance});
+
+        // adding the distance to the next stop before the 
+        // next iteration
+        if (i+1 < path.size()) {
+            total_distance += distance_between_stops(path[i], path[i+1]);
+        }
+    }
+    return result;
+
+}
+
+std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_any(StopID fromstop, StopID tostop)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // I am going to use BFS here because it finds a
+    // journey with the fewest stops, and this can be
+    // reused in the next function.
 
+    if (stops_.find(fromstop) == stops_.end() || stops_.find(tostop) == stops_.end()) {
+        return {{NO_STOP, NO_ROUTE, NO_DISTANCE}};
+    }
+
+    // queue of discovered stops whose outgoing connections 
+    // haven't been explored 
+    std::queue<StopID> queue;
+
+    // stores discovered stops, its predecessor, and the route
+    // that it took to reach this point. also used to check
+    // whether a stop has already been discovered
+    std::unordered_map<StopID, std::pair<StopID, RouteID>> previous;
+
+    // BFS 
+    
+    // the starting point is marked as discovered, points
+    // to itself because it has no predeccessor
+    previous[fromstop] = {fromstop, NO_ROUTE};
+    queue.push(fromstop);
+
+    while (!queue.empty()) {
+        StopID current = queue.front();
+        queue.pop();
+
+        // if the destination is reached, the journey is 
+        // reconstructed with the predecessor information
+        // collected during the search
+        if (current == tostop) {
+            return build_journey(fromstop, tostop, previous);
+        }
+
+        // finding all the outgoing connections of the 
+        // current stop
+        auto it = outgoing_edges_.find(current);
+
+        // next stop in the queue if there are no outgoing
+        // connections
+        if (it == outgoing_edges_.end()) {
+            continue;
+        }
+
+        // iter. over all routes that depart from the 
+        // current stop
+        for (const auto& route : it->second) {
+            // iter over the next stops reachable immediately
+            // from this route
+            for (StopID next : route.second) {
+                // ONLY consider stops that haven't
+                // been discovered
+                if (previous.find(next) == previous.end()) {
+
+                    // predecessor and route taken to reach the
+                    // newly discovered stop is recorded
+                    previous[next] = {current, route.first};
+                    queue.push(next);
+                }
+            }
+        }
+    }
+    
+    // {} because if te queue becomes empty without
+    // reaching destination, no journey exists between
+    // 'fromstop' to 'tostop'
+    return {};
 }
 
 // C level tasks
