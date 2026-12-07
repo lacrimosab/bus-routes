@@ -317,8 +317,11 @@ public:
     // copied into 'result'
     std::vector<std::pair<RouteID, StopID>> routes_from(StopID stopid);
 
-    // Estimate of performance:
+    // Estimate of performance: O(s) avg
+    // where s is the num of stop IDs in the route
     // Short rationale for estimate:
+    // finding the route is an O(1) operation, but
+    // returning its vector by value copies its s StopIDs
     std::vector<StopID> route_stops(RouteID id);
 
     // Estimate of performance:

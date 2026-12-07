@@ -679,10 +679,19 @@ std::vector<std::pair<RouteID, StopID>> Datastructures::routes_from(StopID stopi
 
 }
 
-std::vector<StopID> Datastructures::route_stops(RouteID /*id*/)
+std::vector<StopID> Datastructures::route_stops(RouteID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // a getter function for stops of a route
+    // if not route, then return {NO_STOP}
+    auto it = routes_.find(id);
+
+    if (it == routes_.end()) {
+        return {NO_STOP};
+    }
+
+    return it->second;
+
 }
 
 void Datastructures::clear_routes()
