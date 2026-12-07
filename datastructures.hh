@@ -120,11 +120,15 @@ public:
     // key-value pairs it holds internally, not on demand
     int stop_count();
 
-    // Estimate of performance: O(n)
+    // Estimate of performance: O(n + r + z + c)
+    // where n is the total number of stops, r is the total
+    // number of regions, z is the total number of routes, and 
+    // c is the total number of stop occurrences across all routes
     // Short rationale for estimate:
-    // even though clear() is a single function call, 
-    // the function still has to remove and destroy all
-    // n elements of the hash table
+    // clearing stop storage and ordered indexes takes O(n)
+    // clearing regions and their memberships takes O(n + r)
+    // clearing routes and their outgoing connections takes
+    // at most O(z + c) time
     void clear_all();
 
     // Estimate of performance: O(n)
@@ -164,8 +168,8 @@ public:
 
     // Estimate of performance: O(n)
     // Short rationale for estimate:
-    // set has an alphabetic order by default, and each stop ID
-    // is copied once into 'ids'
+    // name_order- maintains pairs ordered by name, and each
+    // stop ID is copied once into 'ids'
     std::vector<StopID> stops_alphabetically();
 
     // Estimate of performance: O(n)
@@ -214,8 +218,8 @@ public:
     // Estimate of performance: O(1) avg, amortized
     // Short rationale for estimate:
     // stop lookup and region lookup both take O(1) avg;
-    // inserting StopID into an unordered_set takes O(1) avg;
-    // updating the stop's region ID takes O(1)
+    // inserting StopID into an unordered_set takes O(1) avg
+    // amortized; and updating the stop's region ID takes O(1)
     bool add_stop_to_region(StopID id, RegionID parentid);
 
     // Estimate of performance: O(1) avg, amortized
@@ -225,14 +229,12 @@ public:
     // updating the parent ID takes O(1)
     bool add_subregion_to_region(RegionID id, RegionID parentid);
 
-    // Estimate of performance: O(p + 1) where p is the num of regions 
-    // the stop belongs to
+    // Estimate of performance: O(p + 1) avg,
+    // where p is the num of regions the stop belongs to
     // Short rationale for estimate:
-    // there is one lookup to find the stop and p number of lookups
-    // to visit all the regions that the current stop belongs to
-    // for example, if a stop 1 belongs to region C, which belongs to
-    // region B, which belongs to region A, then there are O(3+1) 
-    // operations
+    // finding the stop takes O(1) avg, and each of its p
+    // ancestors is visited once using an O(1) hash table
+    // lookup and an amortized O(1) vector insertion.
     std::vector<RegionID> stop_regions(StopID id);
 
     // B level tasks
@@ -261,7 +263,7 @@ public:
     // amortized time. 
     bool remove_stop(StopID id);
 
-    // Estimate of performance: O(s + r) avg where s is the number of stops
+    // Estimate of performance: O(s + r + 1) avg where s is the number of stops
     // that either directly or indirectly belongs to the selected region
     // and r is the number of regions in the subtree including the 
     // selected region itself
@@ -279,10 +281,11 @@ public:
     // the ancestor hierarchies of the two stops are retrieved and
     // compared from up to down (the highest region and downwards)
     // each of the ancestors is examined at most a constant number of times.
-    // '+ 1' accounts for a case when stops don't have a common region
+    // '+ 1' accounts for the initial stop lookups even when both region
+    // hierarchies are empty
     RegionID stops_common_region(StopID id1, StopID id2);
 
-    // Estimate of performance: O(s) avg, amortized
+    // Estimate of performance: O(s + 1) avg, amortized
     // where s is the number of stops in the given route
     // Short rationale for estimate:
     // checking whether the route already exists takes O(1) avg and
@@ -317,11 +320,12 @@ public:
     // copied into 'result'
     std::vector<std::pair<RouteID, StopID>> routes_from(StopID stopid);
 
-    // Estimate of performance: O(s) avg
+    // Estimate of performance: O(s + 1) avg
     // where s is the num of stop IDs in the route
     // Short rationale for estimate:
-    // finding the route is an O(1) operation, but
+    // finding the route is an O(1) avg operation, but
     // returning its vector by value copies its s StopIDs
+    // so it takes O(s) time
     std::vector<StopID> route_stops(RouteID id);
 
     // Estimate of performance: O(z + c)
@@ -353,17 +357,35 @@ public:
     // where n is the total number of stops and e is the total number
     // of directed connections between the stops
     // Short rationale for estimate:
-    // BFS is designed to find the journey with the minimum number
-    // of edges (stops), so time complexity remains unchanged from
-    // previous function
+    // this function reuses journey_any(), in which BFS is implemented;
+    // minimizing the number of edges also minimizes the number of stops
+    // in the journey. its complexity is unchanged.
     std::vector<std::tuple<StopID, RouteID, Distance>> journey_least_stops(StopID fromstop, StopID tostop);
 
-    // Estimate of performance:
+    // Estimate of performance: O(n + e) avg, amortized
+    // where n is the total number of stops and e is the total number
+    // of directed connections between the stops
     // Short rationale for estimate:
+    // DFS is designed to discover each stop at most once and examines 
+    // each outgoing connection at most once. the frames keep track
+    // of the current position in the outgoing connection of the current
+    // position in the outgoing connections of each active stop. thus,
+    // there is no need to examine the same conenctions again.
+    // hash table lookups take O(1) avg, and insertions take O(1) avg
+    // amortized time. adding frames to the stack takes O(1) amortized time,
+    // and removing them takes O(1). reconstructing the cyclic requires
+    // traversing the stack one time, which takes O(n) avg time.
     std::vector<std::tuple<StopID, RouteID, Distance>> journey_with_cycle(StopID fromstop);
 
-    // Estimate of performance:
+    // Estimate of performance: O((n+e) log n) avg, amortized,
+    // where n is the total number of stops and e is the total number
+    // of directed connections between the stops
     // Short rationale for estimate:
+    // Dijkstra's algorithm finalizes each stop at most once and examines
+    // each outgoing connection once at most. Hash table lookups take O(1)
+    // on avg, and updating a candidate's distance requires 1) removing its
+    // old entry and 2) inserting a new entry into the ordered set. Both are
+    // O( log n). Journey reconstruction takes at most O(n) avg time.
     std::vector<std::tuple<StopID, RouteID, Distance>> journey_shortest_distance(StopID fromstop, StopID tostop);
 
 private:
@@ -452,13 +474,13 @@ private:
     // consecutive stops of a given route and stores them outgoing_edges_
     // it will be used when adding a route OR rebuilding its connections as
     // a stop is removed
-    void add_route_connections(const RouteID& id, std::vector<StopID>& stops);
+    void add_route_connections(const RouteID& id, const std::vector<StopID>& stops);
 
     // this helper function does the opposite, removing outgoing edges
     // associated with a given route. it will also not affect connections
     // that belong to other routes. it will be used when removing a route
     // or before modifying its stop sequence
-    void remove_route_connections(const RouteID& id, std::vector<StopID>& stops);
+    void remove_route_connections(const RouteID& id, const std::vector<StopID>& stops);
 
     // helper function to calculate distance from one point to another
     Distance distance_between_stops(StopID from, StopID to);
@@ -470,7 +492,7 @@ private:
     // check whether a stop has already been discovered.
     // the predecessor info points toward the starting stop, so the journey
     // is reconstructed backwards from the destination and then finally reversed
-    // the complexity of this function is just O(s) where s is the number of stops
+    // the complexity of this function is just O(s) avg where s is the number of stops
     // in the resulting journey. that's because following predecessor is O(s) avg,
     // reversing path vector is O(s), constructing journey tuples is O(s), and 
     // calculating distances is O(s).
