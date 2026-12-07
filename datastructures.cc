@@ -436,7 +436,19 @@ bool Datastructures::remove_stop(StopID id)
 
     for (auto & i : routes_) {
         auto& route = i.second;
+        
+        // skipping the routes that don't contain the stop that is removed
+        if (std::find(route.begin(), route.end(), id) == route.end()) {
+            continue;
+        }
+
+        // removing old connections
+        remove_route_connections(i.first, route);
+        
         std::erase(route, id);
+        
+        // restoring connections 
+        add_route_connections(i.first, route);
     }
 
     stops_.erase(it);
