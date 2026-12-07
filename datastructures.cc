@@ -561,6 +561,8 @@ bool Datastructures::add_route(RouteID id, std::vector<StopID> stops)
     
     routes_[id] = stops;
 
+    add_route_connections(id, stops);
+
     return true;
 }
 
@@ -577,6 +579,41 @@ std::vector<RouteID> Datastructures::all_routes()
 
     return ids;
 }
+
+// my helper functions to add and remove route connections
+
+void Datastructures::add_route_connections(const RouteID& id, std::vector<StopID>& stops) {
+    // iterating over each pair of consecutive stops
+    for (std::size_t i = 0; i+1 < stops.size(); ++i) {
+        // identifying the starting and destination stops of the edge
+        StopID from = stops[i];
+        StopID to = stops[i+1];
+
+        // adding a directed edge from "from" to "to" 
+        outgoing_edges_[from][id].push_back(to);
+    }
+}
+
+void Datastructures::remove_route_connections(const RouteID& id, std::vector<StopID>& stops) {
+    // iterating over the starting stops of all edges in the route
+    for (std::size_t i = 0; i+1 < stops.size(); ++i) {
+        auto it = outgoing_edges_.find(stops[i]);
+        
+        // stop is skipped if no outgoing connections
+        if (it == outgoing_edges_.end()) {
+            continue;
+        }
+
+        // all connections are removed from this stop belonging to the given route
+        it ->second.erase(id);
+
+        // if no outgoing connections remain, remove the stop
+        if (it->second.empty()) {
+            outgoing_edges_.erase(it);
+        }
+    }
+}
+
 
 bool Datastructures::remove_route(RouteID /*id*/)
 {

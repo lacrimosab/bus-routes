@@ -282,8 +282,10 @@ public:
     // each of the s stops is validated using an O(1) avg hash table
     // lookup. inserting a new route into the hash table takes O(1)
     // amortized time avg.
-    // copying the vector of stop iDs takes O(s) time, which is why
-    // overal time complexity is O(s)
+    // copying the vector of stop iDs takes O(s) time
+    // adding s-1 consecutive stop connections takes O(s) avg amortized 
+    // time because each connection requires two hash table accesses
+    // and a vector insertion, with each taking O(1) avg amortized time
     bool add_route(RouteID id, std::vector<StopID> stops);
 
     // Estimate of performance: O(z)
@@ -407,6 +409,18 @@ private:
     // this structure, DFS, BFS, and Dijkstra's algorithm can access the neighboring
     // stops without scanning all routes.
     std::unordered_map<StopID, std::unordered_map<RouteID, std::vector<StopID>>> outgoing_edges_;
+
+    // this helper function is needed to create directed edges between
+    // consecutive stops of a given route and stores them outgoing_edges_
+    // it will be used when adding a route OR rebuilding its connections as
+    // a stop is removed
+    void add_route_connections(const RouteID& id, std::vector<StopID>& stops);
+
+    // this helper function does the opposite, removing outgoing edges
+    // associated with a given route. it will also not affect connections
+    // that belong to other routes. it will be used when removing a route
+    // or before modifying its stop sequence
+    void remove_route_connections(const RouteID& id, std::vector<StopID>& stops);
 };
 
 #endif // DATASTRUCTURES_HH
