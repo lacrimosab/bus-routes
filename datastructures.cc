@@ -389,7 +389,7 @@ std::vector<StopID> Datastructures::stops_closest_to(StopID id)
         // if there are already 5 stops and the candidate is further than the last,
         // then skip it
         if (closest_stops.size() == 5 && candidate_stop >= closest_stops.back()) {
-            closest_stops.pop_back();
+            continue;
         }
 
         // insert the candidate into the vector
