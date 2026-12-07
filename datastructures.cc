@@ -697,7 +697,13 @@ std::vector<StopID> Datastructures::route_stops(RouteID id)
 void Datastructures::clear_routes()
 {
     // replace with your implementation
-    throw NotImplemented();
+    // clearing routes means removing all routes and
+    // journey connections, but we should preserve 
+    // the stops and regions 
+
+    routes_.clear();
+    outgoing_edges_.clear();
+    
 }
 
 std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_any(StopID /*fromstop*/, StopID /*tostop*/)

@@ -324,8 +324,13 @@ public:
     // returning its vector by value copies its s StopIDs
     std::vector<StopID> route_stops(RouteID id);
 
-    // Estimate of performance:
+    // Estimate of performance: O(z + c)
+    // where z is the total number of routes and c is
+    // the total number of stop occurences across all the routes
     // Short rationale for estimate:
+    // clearing routes_ removes all stored routes and their stop vectors
+    // clearing outgoing_edges_ removes all associated adjacency entries
+    // and connections, so both cleared in at most O(z+c) time
     void clear_routes();
 
     // Estimate of performance:
