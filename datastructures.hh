@@ -294,8 +294,12 @@ public:
     // each of the z route IDs is copied once into the result vector
     std::vector<RouteID> all_routes();
 
-    // Estimate of performance:
+    // Estimate of performance: O(s + 1) avg
+    // where m is the number of stops in the route being removed
     // Short rationale for estimate:
+    // the route is found using a hash table lookup, then its stop
+    // sequence is traversed to remove its outgoing connections
+    // after that, the route is erased
     bool remove_route(RouteID id);
 
     // Estimate of performance:

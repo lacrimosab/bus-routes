@@ -615,10 +615,27 @@ void Datastructures::remove_route_connections(const RouteID& id, std::vector<Sto
 }
 
 
-bool Datastructures::remove_route(RouteID /*id*/)
+bool Datastructures::remove_route(RouteID id)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // according to the task, false should be returned if no route exists
+    // and otherwise the route is removed and true is returned
+    
+    auto it = routes_.find(id);
+
+    if (it == routes_.end()) {
+        return false;
+    }
+
+    // here I use my helper function that removes all edges
+    // belonging to the route from the adjacency structure
+    remove_route_connections(id, it->second);
+
+    // route itself is removed
+    routes_.erase(it);
+
+    return true;
+
 }
 
 std::vector<std::pair<RouteID, StopID>> Datastructures::routes_from(StopID /*stopid*/)
