@@ -349,8 +349,13 @@ public:
 
 //    // Non-compulsory operations
 
-    // Estimate of performance:
+    // Estimate of performance: O(n + e) avg, amortized
+    // where n is the total number of stops and e is the total number
+    // of directed connections between the stops
     // Short rationale for estimate:
+    // BFS is designed to find the journey with the minimum number
+    // of edges (stops), so time complexity remains unchanged from
+    // previous function
     std::vector<std::tuple<StopID, RouteID, Distance>> journey_least_stops(StopID fromstop, StopID tostop);
 
     // Estimate of performance:

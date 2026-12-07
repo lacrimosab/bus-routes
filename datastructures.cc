@@ -850,10 +850,11 @@ std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_any(S
 
 // C level tasks
 
-std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_least_stops(StopID /*fromstop*/, StopID /*tostop*/)
+std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_least_stops(StopID fromstop, StopID tostop)
 {
     // replace with your implementation
-    throw NotImplemented();
+    // BFS reused
+    return journey_any(fromstop, tostop);
 }
 
 std::vector<std::tuple<StopID, RouteID, Distance>> Datastructures::journey_with_cycle(StopID /*fromstop*/)
