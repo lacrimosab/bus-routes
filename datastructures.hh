@@ -302,15 +302,19 @@ public:
     std::vector<RouteID> all_routes();
 
     // Estimate of performance: O(s + 1) avg
-    // where m is the number of stops in the route being removed
+    // where s is the number of stops in the route being removed
     // Short rationale for estimate:
     // the route is found using a hash table lookup, then its stop
     // sequence is traversed to remove its outgoing connections
     // after that, the route is erased
     bool remove_route(RouteID id);
 
-    // Estimate of performance:
+    // Estimate of performance: O(b + 1) avg
+    // where b is the num of outgoing connections
     // Short rationale for estimate:
+    // the stop and its adjacency entries are just hash table 
+    // lookups, and each of the b outgoing connections is 
+    // copied into 'result'
     std::vector<std::pair<RouteID, StopID>> routes_from(StopID stopid);
 
     // Estimate of performance:

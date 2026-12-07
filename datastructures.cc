@@ -52,6 +52,7 @@ void Datastructures::clear_all()
     coord_order_.clear();
     regions_.clear();
     routes_.clear();
+    outgoing_edges_.clear();
 }
 
 std::vector<StopID> Datastructures::all_stops()
@@ -650,10 +651,32 @@ bool Datastructures::remove_route(RouteID id)
 
 }
 
-std::vector<std::pair<RouteID, StopID>> Datastructures::routes_from(StopID /*stopid*/)
+std::vector<std::pair<RouteID, StopID>> Datastructures::routes_from(StopID stopid)
 {
     // replace with your implementation
-    throw NotImplemented();
+    auto it = outgoing_edges_.find(stopid);
+    std::vector<std::pair<RouteID, StopID>> result;
+
+    if (stops_.find(stopid) == stops_.end()) {
+        return {{NO_ROUTE, NO_STOP}};
+    }
+
+    // in case the stop exists but with no dpearting routes
+    if (it == outgoing_edges_.end()) {
+        return result;
+    }
+
+    // traversing the nested structure where the outer loop 
+    // iterates over the routes that dpeart from the given stop,
+    // and the inner loop iterates over the possible next stops
+    // on the routes
+    for (const auto& route : it->second) {
+        for (StopID next : route.second)  {
+            result.push_back({route.first, next});
+        }
+    }
+    return result;
+
 }
 
 std::vector<StopID> Datastructures::route_stops(RouteID /*id*/)
