@@ -395,6 +395,18 @@ private:
     // vector was chosen over other data structures because it preserves the 
     // travel order of stops and allows efficient sequential traversal
     std::unordered_map<RouteID, std::vector<StopID>> routes_;
+
+    // this data structure is an adjacency list that represents the directed graph
+    // of stops and routes. there is a nested structure, with an unordered_map on the
+    // outside and inside. the outer unordered_map provides O(1) avg access to the
+    // outgoing connections of a given stop; the inner unordered_map groups these 
+    // connections by their route ID. this allows efficient removal of connections
+    // that belong to a specific route without examining connections of unrelated
+    // routes. as for the vector, it is used for the destination stops because the same
+    // route can visit a stop multiple times and have different next stops. thanks to
+    // this structure, DFS, BFS, and Dijkstra's algorithm can access the neighboring
+    // stops without scanning all routes.
+    std::unordered_map<StopID, std::unordered_map<RouteID, std::vector<StopID>>> outgoing_edges_;
 };
 
 #endif // DATASTRUCTURES_HH
